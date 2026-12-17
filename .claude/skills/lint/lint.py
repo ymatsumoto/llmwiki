@@ -23,7 +23,7 @@ Checks (hard = counted in RESULT):
   - log format        : `## YYYY-MM-DD` headings, newest first
 
 Informational (reported, never fails the run):
-  - orphans, stale (`now >= stale_after`), trust tiers, deprecated pages
+  - orphans, stale (`now >= stale_after`), trust tiers, deprecated/draft pages
   - KaTeX style: multi-char sub/superscript without braces, stray `$`
   - pages without `root` (the field is tool metadata, so its absence is not a fault)
 """
@@ -183,7 +183,7 @@ no_generated, bad_time, legacy, bad_status, bad_stage = [], [], [], [], []
 bad_root, no_root = [], []
 src_no_resource, src_unresolved, src_dup_id, bad_footnote = [], [], [], []
 ungrounded_ideas, no_falsification, comp_no_runtime = [], [], []
-orphan_exempt, stale, deprecated = set(), [], []
+orphan_exempt, stale, deprecated, draft = set(), [], [], []
 katex_unknown, katex_syntax, katex_brace_hint, katex_stray_dollar = [], [], [], []
 tiers = {"unverified": 0, "machine-confirmed": 0, "human-reviewed": 0}
 linked_to = set()
@@ -234,6 +234,8 @@ for f in sorted(files):
             bad_status.append((me, st))
         if st == "deprecated":
             deprecated.append(me)
+        if st == "draft":
+            draft.append(me)
         sa = scalar(front, "stale_after")
         check_time(me, "stale_after", sa)
         if sa and TS_RE.match(sa):
@@ -493,6 +495,7 @@ print("\n[info]")
 section("孤立 (orphans)", orphans)
 section("陳腐化 (now >= stale_after)", stale, pair)
 section("deprecated ページ", deprecated)
+section("draft ページ (一次文献待ち・書きかけ)", draft)
 section("root 未記載", no_root)
 section("数式: 添字に波括弧なし (2文字以上)", katex_brace_hint, pair)
 section("数式: 対応しない $", katex_stray_dollar, pair)
