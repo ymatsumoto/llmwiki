@@ -11,7 +11,9 @@ description: 参考文献リスト（DOI/URL を含むテキスト/markdown）�
 
 ## 原則（守ること）
 - **open-access のみ**。paywall を回避しない（sci-hub 等は使わない）。取得不可は「要手動入手」として正直に報告する。
-- **raw/ は人間がキュレートする層**（`CLAUDE.md` §0）。**ダウンロード前**に抽出 DOI 一覧を提示して人間に確認、**/ingest 前**に取得マニフェストを提示して確認する。
+- **ダウンロードに人間の確認は要らない**（`CLAUDE.md` §0 不変ルール1。2026-12-17 に人間が許可）。取得したら、何を取れて何を取れなかったかを**事後に報告**する。
+- **既にあるファイルを上書き・削除しない。** 同じ文献の別の版（プレプリントと査読版など）を足すときは別のファイル名にし、どちらがどの版かをソースページに書く。
+- **壊れたファイルを `raw/` に置かない。** 先にスクラッチパッドへ落とし、PDF であることを確かめてから `raw/papers/` へ移す（手順3の検証）。
 - 礼儀: User-Agent を付け、`--max-time` を設定し、リクエスト間に `sleep 1`。失敗を連打しない。
 - Unpaywall は有効な email 必須。既定は `ymatsumoto@mats.ist.osaka-u.ac.jp`（引数で上書き可）。
 
@@ -72,7 +74,7 @@ description: 参考文献リスト（DOI/URL を含むテキスト/markdown）�
 - バッチ件数・成功率を要約。
 
 ### 5. /ingest へ受け渡し（確認後）
-- 人間に「取得した OK の PDF を `/ingest` で取り込んでよいか」確認。
+- 取得結果を報告したうえで、`/ingest` に進む（取り込み自体に人間の確認は要らない）。
 - 承認されたら、`/ingest` の手順で**1本ずつ順次**取り込む（共有ファイル `wiki/index.md`・`wiki/log.md`・`raw/refs.bib`・`wiki/overview.md` への書き込み競合を避けるため**並列にしない**）。多数あればサブエージェントに1本ずつ割り当てて逐次実行してよい（既存の運用パターン）。
 - 各 ingest で `raw/refs.bib` の DOI と citekey を一致させる（§4）。
 
@@ -87,7 +89,8 @@ description: 参考文献リスト（DOI/URL を含むテキスト/markdown）�
 - **`is_oa: true` でも `url_for_pdf` が返らない**ことがある（Unpaywall が PMC のランディングページだけを返すケース）。その場合は PMCID を解決して `https://europepmc.org/articles/<PMCID>?pdf=render` を直接叩くと取れる。
 - **free-to-read だが OA ライセンスでない論文**（PMC で読めるが `isOpenAccess: N`）は、Europe PMC の `fullTextXML` が **404** を返す。PDF は上記 `?pdf=render` で取得できるので、全文が要るならそちらから `read-raw-sources` skill §2 の2パス抽出に回す。
 - 出版社サイトは bot 対策・robots があるため、`citation_pdf_url` 経由でも失敗しうる。失敗は握りつぶさず報告。
-- ダウンロードした PDF を `raw/papers/` に置くこと自体が raw 層への書き込みなので、**スコープ確認（手順2）とマニフェスト確認（手順4）の2つの人間チェックポイント**を必ず通す。
+- **Unpaywall は email を要求する。** 環境によっては、人間のメールアドレスを外部サービスへ送る呼び出しが拒否される。その場合は**メール不要の経路**で代替する: Crossref（`https://api.crossref.org/works/<DOI>` の `license` と `link` で OA かどうかと PDF の URL が分かる）、Europe PMC、出版社ページの `citation_pdf_url`。**Springer/Nature の補足資料**は本文 PDF と別ファイルで、記事ページの HTML に `https://static-content.springer.com/esm/...` として並ぶ。
+- **補足資料も取る。** 閾値・既定値・手順は補足にあることが多く、本文だけでは「補足は未確認」としか書けない（`CLAUDE.md` §9）。
 
 ## Args
 `<file>` — 参考文献リストを含むテキスト/markdown のパス（例 `raw/memos/Gemini_DeepResearch_Result.md`）。省略時は候補を提示。任意で `email=<addr>`（Unpaywall 用）、`--no-ingest`（ダウンロードのみで /ingest しない）を受け付ける。
