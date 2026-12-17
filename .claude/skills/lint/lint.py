@@ -184,6 +184,34 @@ bad_root, no_root = [], []
 src_no_resource, src_unresolved, src_dup_id, bad_footnote = [], [], [], []
 ungrounded_ideas, no_falsification, comp_no_runtime = [], [], []
 orphan_exempt, stale, deprecated, draft = set(), [], [], []
+boilerplate = []
+
+
+def template_lines():
+    """CLAUDE.md §3.x の本文構成の雛形から、説明文の行を集める。
+
+    ページ本文にそのまま貼られると「テンプレートの説明文の混入」になる。
+    雛形そのものを典拠にするので、CLAUDE.md を直せば検査も追従する。
+    """
+    try:
+        schema = open(os.path.join(REPO, "CLAUDE.md"), encoding="utf-8").read()
+    except OSError:
+        return []
+    out, seen = [], set()
+    for fence in re.findall(r"^```markdown\n(.*?)^```", schema, re.S | re.M):
+        for raw in fence.splitlines():
+            line = " ".join(raw.split())
+            # 見出し・表の区切り・コード・空行・短すぎる行は対象外
+            if (not line or line.startswith("#") or line.startswith("|")
+                    or line.startswith("```") or len(line) < 12):
+                continue
+            if line not in seen:
+                seen.add(line)
+                out.append(line)
+    return out
+
+
+TEMPLATE_LINES = template_lines()
 katex_unknown, katex_syntax, katex_brace_hint, katex_stray_dollar = [], [], [], []
 tiers = {"unverified": 0, "machine-confirmed": 0, "human-reviewed": 0}
 linked_to = set()
@@ -236,6 +264,17 @@ for f in sorted(files):
             deprecated.append(me)
         if st == "draft":
             draft.append(me)
+
+        # 雛形の説明文がページ本文に混入していないか
+        if TEMPLATE_LINES:
+            for raw in body.splitlines():
+                line = " ".join(raw.split())
+                if len(line) < 12:
+                    continue
+                for tl in TEMPLATE_LINES:
+                    if line == tl or (len(tl) >= 20 and tl in line):
+                        boilerplate.append((me, tl[:60]))
+                        break
         sa = scalar(front, "stale_after")
         check_time(me, "stale_after", sa)
         if sa and TS_RE.match(sa):
@@ -488,6 +527,7 @@ section("index未掲載ページ", missing_in_index)
 section("index余分な項目", extra_in_index)
 section("index.md の形式 (OKF §8)", index_problems)
 section("log.md の形式 (OKF §9)", log_problems)
+section("雛形の説明文がページ本文に混入", boilerplate, pair)
 section("数式: KaTeX未対応コマンド", katex_unknown, pair)
 section("数式: 構文エラー (括弧/二重添字)", katex_syntax, pair)
 
@@ -506,7 +546,7 @@ hard = [missing_frontmatter, no_type, no_title, no_description, no_generated,
         bad_time, legacy, bad_status, bad_stage, bad_root, src_no_resource, src_unresolved,
         src_dup_id, bad_footnote, broken_links, broken_ids, ungrounded_ideas,
         no_falsification, comp_no_runtime, missing_in_index, extra_in_index,
-        index_problems, log_problems, katex_unknown, katex_syntax]
+        index_problems, log_problems, boilerplate, katex_unknown, katex_syntax]
 ok = not any(hard)
 print("\nRESULT:", "OK ✅ (OKF v%s conformant, links resolve, index synced)" % OKF_VERSION
       if ok else "問題あり — 上記 [hard] を確認")
