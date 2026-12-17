@@ -13,7 +13,9 @@ import re, subprocess, sys, xml.etree.ElementTree as ET
 from collections import Counter
 
 def runs(pdf, first, last):
-    cmd = ["pdftohtml", "-xml", "-stdout"]
+    # -i は必須。これが無いと pdftohtml は PDF と同じディレクトリ（raw/papers/）に
+    # 埋め込み画像を書き出してしまい、raw/ を書き換えないという規約を破る。
+    cmd = ["pdftohtml", "-xml", "-stdout", "-i"]
     if first: cmd += ["-f", str(first)]
     if last:  cmd += ["-l", str(last)]
     out = subprocess.run(cmd + [pdf], capture_output=True).stdout
