@@ -17,7 +17,7 @@ description: 本Wiki（wiki/ 配下）と Open Knowledge Format (OKF) v0.2 の�
 | OKF 概念 | 本Wiki |
 |----------|--------|
 | Knowledge Bundle（バンドル root） | `wiki/` |
-| Concept（1 md = 1 knowledge） | `sources/` `concepts/` `methods/` `entities/` `topics/` `problems/` `ideas/` `computations/` 各ページ |
+| Concept（1 md = 1 knowledge） | `sources/` `concepts/` `methods/` `entities/` `topics/` `problems/` `ideas/` `experiments/` `computations/` 各ページ |
 | Concept ID（path − `.md`） | `wiki/` からの相対パス（例 `sources/vaswani2017attention`） |
 | Link（標準 md リンク, 仕様 §6.1） | **相対** markdown リンク（`../concepts/x.md`）。仕様が推奨する絶対形 `/concepts/x.md` は Foam 互換のため使わない（どちらも許容される） |
 | Provenance（`sources`, 仕様 §5.1） | frontmatter `sources`。`resource` は Wiki内相対パス / `raw/` 相対パス / 外部URL / 範囲記述。`id` = citekey |
@@ -26,6 +26,7 @@ description: 本Wiki（wiki/ 配下）と Open Knowledge Format (OKF) v0.2 の�
 | Actor 表記（仕様 §7） | LLM `claude-code/<model>` ／ 人間 `human:ymatsumoto` ／ 自動処理 `process:<id>` |
 | Lifecycle（`status`, 仕様 §5.4） | `draft` \| `stable` \| `deprecated`。削除の代わりに `deprecated` を付けて残す |
 | Freshness（`stale_after`, 仕様 §5.5） | `topics/` と `overview.md` に推奨（半年目安） |
+| 実験結果（OKF拡張） | `wiki/experiments/<slug>.md`（任意。`CLAUDE.md` §3.9。`type: experiment`） |
 | Attested Computation（仕様 §10） | `wiki/computations/<slug>.md`（任意。`CLAUDE.md` §3.8） |
 | `references/` 規約（仕様 §6.3） | 本Wikiでは使わない。外部資産は `raw/` が担う（バンドル外・人間キュレート層） |
 | Reserved `index.md` / `log.md` | `wiki/index.md`（`CLAUDE.md` §6）／ `wiki/log.md`（§7） |
@@ -34,7 +35,7 @@ description: 本Wiki（wiki/ 配下）と Open Knowledge Format (OKF) v0.2 の�
 
 | フィールド | 区分 | 備考 |
 |-----------|------|------|
-| `type` | OKF 必須 | 現行の小文字語（`source` 等）を値として維持。`Attested Computation` のみ仕様の型名をそのまま使う |
+| `type` | OKF 必須 | 本Wikiの値: `source` \| `concept` \| `method` \| `entity` \| `topic` \| `problem` \| `idea` \| `experiment` \| `Attested Computation`。現行の小文字語を値として維持し、`Attested Computation` のみ仕様の型名をそのまま使う |
 | `title` / `description` | OKF 推奨（本運用で必須） | `description` は日本語一行 |
 | `resource` | OKF 推奨 | source / entity など実在資産を持つページのみ。抽象概念には付与しない |
 | `tags` | OKF 推奨 | — |
@@ -44,11 +45,12 @@ description: 本Wiki（wiki/ 配下）と Open Knowledge Format (OKF) v0.2 の�
 | `stale_after` | OKF 推奨 | ISO 8601 datetime |
 | `sources` (`id`/`resource`/`title`/`relation`/`author`/`usage_count`/`last_modified`) | OKF 推奨（`relation` は拡張） | `relation`: `key-source` \| `arising-from` \| `inspired-by` \| `builds-on` \| `departs-from` \| `contradicts` \| `adjacent` |
 | `usage_window` | OKF 推奨 | 被引用数を `usage_count` に残す場合の集計期間 |
+| `confidence` | OKF 拡張 | `experiments/` のページ: `low`/`medium`/`high`（`CLAUDE.md` §3.9）。idea ページの同名欄と値域は同じ |
 | `runtime` / `parameters` / `computation` / `executor` / `attester` | OKF（Attested Computation で `runtime` は必須） | `computations/` のページのみ |
-| `stage` | OKF 拡張 | source: `to-read`/`skimmed`/`read`/`deep-read`、topic: `active`/`mature`/`dormant`、problem: `open`/`partially-addressed`/`solved`、idea: `seed`/`developing`/`promising`/`validated`/`parked`/`discarded` |
+| `stage` | OKF 拡張 | source: `to-read`/`skimmed`/`read`/`deep-read`、topic: `active`/`mature`/`dormant`、problem: `open`/`partially-addressed`/`solved`、idea: `seed`/`developing`/`promising`/`validated`/`parked`/`discarded`。**`experiment` には付けない**（段階は対応する problem・idea 側で表す） |
 | `root` | OKF外（ツール） | **プロジェクト root の**ディレクトリ名。値は `CLAUDE.md` を直下に置いたディレクトリの名前（全ページ同一値）。**バンドル root（`wiki/`）とは別物** — `sources[].resource` が `../../raw/` を指すとおり参照資産はバンドル外にあるので、ツールが見る単位はプロジェクト root。「その名前を持つ最も近い祖先ディレクトリ」と解釈されるので階層に依らず同一値。相対パス（深さ依存）・絶対パス（環境依存）で書かない。`[[wikilink]]` を使わない本Wikiでは現状メタデータのみ（`CLAUDE.md` §3.0） |
 | `provenance` | OKF外（v0.1 由来・不使用） | v0.1 で全ページに `literature` を入れていた名残り。v0.2 のどの規約にも対応が無く、現在はどのページにも無い。**書かない**（provenance は `sources` が担う） |
-| `kind` / `citekey` / `authors` / `year` / `venue` / `created` / `ingested` / `rating` / `severity` / `maturity` / `confidence` / `hypothesis` / `aliases` / `entity_kind` | OKF 拡張 | ドメイン運用のための追加キー。OKF は未知キーを許容 |
+| `kind` / `citekey` / `authors` / `year` / `venue` / `created` / `ingested` / `rating` / `severity` / `maturity` / `hypothesis` / `aliases` / `entity_kind` | OKF 拡張 | ドメイン運用のための追加キー。OKF は未知キーを許容 |
 | 横の関係リスト（`concepts` / `methods` / `problems` / `entities` / `related` / `solves` / `addresses` / `addressed_by` / `ideas` / `open_problems` / `related_problems` / `related_ideas` / `related_methods`） | OKF 拡張 | 値は **Concept ID 素スカラ**（`dir/slug`）。`[[ ]]`・引用符は使わない |
 
 > **注記:** provenance は `sources`、横の関係は Concept ID リスト、本文の参照は相対リンク — この三層を混ぜない。

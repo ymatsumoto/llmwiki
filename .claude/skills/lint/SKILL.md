@@ -19,6 +19,8 @@ Wikiが成長しても健全さを保つための点検。検出 → 報告 → 
    - **陳腐化 (stale)** [script+LLM]: `now >= stale_after` のページ（script）に加え、新しいソースに取って代わられた主張・`generated.at` が古いまま放置されたトピック（LLM）。
    - **孤立ページ (orphans)** [script]: inbound リンク（相対 md リンク / frontmatter Concept ID / 他ページの `sources[].resource`）が無いページ。
    - **欠落ページ (missing)** [LLM]: 何度も言及されるのにページが無い概念・課題。
+   - **薄いページ (thin)** [LLM]: `CLAUDE.md` §9 の「薄いページの兆候」に当てはまるページ。手法ページに閾値・計算量・前提のどれも無い／概念ページが定義だけ／エンティティページが `description` の言い換え／「高速」「高精度」が数値も比較対象もなく書かれている／系譜が名前の列挙で違いが書かれていない。**長さでは判定しない**（短くても必要な数値と条件が入っていればよい）。書き足すか `status: draft` に落とすかを提案する。
+   - **二次情報のみのページ (secondary-only)** [LLM]: `sources` が総説・サーベイ・自分のメモだけで `status: stable` になっている concept / method / entity。`draft` に落とし、読むべき一次文献を `## 参考文献 (Bibliography)` に挙げるよう提案する（`CLAUDE.md` §9）。
    - **壊れたリンク** [script]: 解決しない相対 md リンク / Concept ID / `sources[].resource`（対応ファイルが無い）。
    - **OKF 不備** [script]: frontmatter が parseable でない、`type`/`title`/`description`/`generated` の欠落、時刻が UTC オフセット付き ISO 8601 でない、`status`/`stage` の値が規約外。
    - **v0.1 残存** [script]: 退役フィールド（`okf-conformance` skill の移行表）が残っているページ。見つけたら v0.2 形式へ移す。
@@ -45,7 +47,7 @@ Wikiが成長しても健全さを保つための点検。検出 → 報告 → 
 6. **wiki/log.md に追記**（OKF §9, 新しい順）:
    ```markdown
    ## YYYY-MM-DD
-   * **Lint**: 健康診断 — Findings: 矛盾 N / 孤立 N / 欠落 N / 壊れリンク N / OKF不備 N / v0.1残存 N。Fixed: 適用した修正（あれば）。Suggested: 探すべき文献・問い。
+   * **Lint**: 健康診断 — Findings: 矛盾 N / 孤立 N / 欠落 N / 薄い N / 二次情報のみ N / 壊れリンク N / OKF不備 N / v0.1残存 N。Fixed: 適用した修正（あれば）。Suggested: 探すべき文献・問い。
    ```
 
 ## KaTeX コマンド表の再生成

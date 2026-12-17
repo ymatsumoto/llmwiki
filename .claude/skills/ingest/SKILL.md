@@ -35,6 +35,7 @@ description: raw/ 配下のソース（PDF論文・Web記事・メモ・進捗�
   - `raw/` は読み取り専用（例外は §3.1 の PDF リネームのみ）。抽出テキストを `raw/` に置かない。
 - **Web記事**: `raw/web/*.md`（Web Clipper等で取り込み済みmarkdown）を読む。インライン画像は本文を読んだ後に必要なものだけ別途確認。`raw/` にまだ無くURLだけ与えられた場合は WebFetch で取得し、人間に「`raw/web/` に保存してよいか」確認の上で保存（rawは人間がキュレートする層なので原則は人間に促す）。
 - **メモ**: `raw/memos/*.md` を読む。メモは「自分の思考」なので、要約より **構造化**（どの課題・どのアイデアに関係するか）を重視する。
+  自分の実験の記録なら、`experiments/` を使っている場合は、該当ページを更新し（無ければ作り）、ほかのページは補足に留める（CLAUDE.md §3.9）。
 
 ## 3. citekey を決める
 
@@ -82,6 +83,9 @@ description: raw/ 配下のソース（PDF論文・Web記事・メモ・進捗�
 このソースが導入・使用・拡張する主要な概念/手法ごとに:
 - 既存ページがあれば、このソースの貢献を1段落追記し、`sources` に `- { id: <citekey>, resource: ../sources/<citekey>.md, title: "...", relation: key-source }` を追加。`generated.at` を更新する。
 - 無ければ `wiki/concepts/<slug>.md` または `wiki/methods/<slug>.md` を新規作成（`title`/`description`/`generated` を必ず付与）。骨組みだけの stub なら `status: draft` を付ける。
+- **本文は `CLAUDE.md` §3.2 / §3.3 の「本文構成」に従う。** 見出しだけ置いて中身を薄く済ませない。とくに method ページでは、**閾値・ハイパーパラメータの値と既定値、計算量または実測速度、前提**を原論文から拾う。原論文に無ければ「原論文に記載なし」と書く。
+- **取り込んだソースが総説・サーベイ・自分のメモのときは、作った concept / method / entity を `status: draft` にする**（`CLAUDE.md` §9）。一次文献を読むまで `stable` に上げない。読むべき一次文献は `## 参考文献 (Bibliography)` に挙げる。
+- 書き終えたら `CLAUDE.md` §9 の「薄いページの兆候」と照合する。
 
 ## 7. problem ページを更新・作成（研究の核）
 
