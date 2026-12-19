@@ -76,9 +76,21 @@ doc = open('/tmp/katex_supported.md').read() + open('/tmp/katex_support_table.md
 cmds = lambda t: set(re.findall(r'\\[a-zA-Z]+', t)) | set(re.findall(r'\\[^a-zA-Z\s]', t))
 ok, notsup = cmds(doc), set()
 for line in doc.split('\n'):
-    if re.search(r'not supported', line, re.I):
+    if not re.search(r'not supported', line, re.I): continue
+    s = line.strip()
+    if s.startswith('|'):
+        cell = s.split('|')[1].strip()
+        # 第1セルがコマンド1個ちょうどの行だけ除外する。行全体から拾うと
+        # 「Not supported / see `\vert`」の代替候補まで巻き添えで消える
+        # （2026-12-19 に \vert \Vert \hbox \Bbb など13件が消えていたのを修正）。
+        # 「\hbox to <dimen>」のような変種の行で土台のコマンドを消さないためでもある。
+        if re.fullmatch(r'\\[a-zA-Z]+|\\[^a-zA-Z\s]', cell): notsup |= cmds(cell)
+    else:
         notsup |= cmds(line)
-final = (ok - notsup) | {r'\begin', r'\end', '\\\\', r'\ '}
+# ドキュメント側の markdown エスケープ（"{align\*}" 等）由来で KaTeX のコマンドではないもの。
+# \* を入れると CLAUDE.md §9 の最頻の失敗を検出できなくなる
+ESCAPE_ARTIFACTS = {r'\*'}
+final = ((ok - notsup) | {r'\begin', r'\end', '\\\\', r'\ '}) - ESCAPE_ARTIFACTS
 open('katex_commands.txt', 'w').write(
     "# KaTeX サポートコマンド（lint.py 用キャッシュ / 生成日 %s）\n" % datetime.date.today()
     + "\n".join(sorted(final)) + "\n")

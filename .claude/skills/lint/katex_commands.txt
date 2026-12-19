@@ -1,11 +1,13 @@
 # KaTeX がサポートするコマンド一覧（lint.py の数式チェック用キャッシュ）
 # 生成元: https://raw.githubusercontent.com/KaTeX/KaTeX/main/docs/supported.md
 #         https://raw.githubusercontent.com/KaTeX/KaTeX/main/docs/support_table.md
-# 生成日: 2026-09-04
+# 生成日: 2026-12-19
 # 再生成: 上記2ファイルを curl で取得し、\コマンド を抽出して
-#         "not supported" と書かれた行のコマンドを除いたもの（手順は SKILL.md 参照）
+#         "not supported" の行に**第1セルとして**現れるコマンドを除いたもの（手順は SKILL.md 参照）
 # 注意: このリストは網羅の保証ではない。lint が "未知" と報告したものは
 #       https://katex.org/docs/supported.html で最終確認する。
+# 注意: \* は入れない。KaTeX に無いが、ドキュメント側の markdown エスケープ
+#       （"{align\*}" 等）として現れるため、素朴な抽出だと拾ってしまう（CLAUDE.md §9）
 \ 
 \!
 \"
@@ -28,6 +30,7 @@
 \AE
 \Alpha
 \And
+\Bbb
 \Bbbk
 \Beta
 \Big
@@ -121,6 +124,7 @@
 \Upsilon
 \VERT
 \Vdash
+\Vert
 \Vvdash
 \Xi
 \Z
@@ -408,6 +412,7 @@
 \harr
 \hat
 \hbar
+\hbox
 \hdashline
 \hearts
 \heartsuit
@@ -533,6 +538,7 @@
 \macroname
 \makeatletter
 \maltese
+\mapsfrom
 \mapsto
 \mathbb
 \mathbf
@@ -544,16 +550,19 @@
 \mathellipsis
 \mathfrak
 \mathinner
+\mathit
 \mathllap
 \mathnormal
 \mathop
 \mathopen
 \mathord
 \mathpunct
+\mathreflectbox
 \mathrel
 \mathring
 \mathrlap
 \mathrm
+\mathscr
 \mathsf
 \mathsfit
 \mathsterling
@@ -656,6 +665,7 @@
 \over
 \overbrace
 \overbracket
+\overgroup
 \overleftarrow
 \overleftharpoon
 \overleftrightarrow
@@ -702,6 +712,7 @@
 \rArr
 \rBrace
 \rVert
+\raisebox
 \rang
 \rangle
 \rarr
@@ -711,6 +722,7 @@
 \rceil
 \real
 \reals
+\reflectbox
 \relax
 \renewcommand
 \restriction
@@ -736,6 +748,7 @@
 \rq
 \rrbracket
 \rtimes
+\rule
 \rvert
 \scriptscriptstyle
 \scriptsize
@@ -767,6 +780,7 @@
 \smash
 \smile
 \sout
+\space
 \spades
 \spadesuit
 \sphericalangle
@@ -861,6 +875,7 @@
 \thinspace
 \tilde
 \times
+\tiny
 \to
 \top
 \triangle
@@ -880,6 +895,7 @@
 \underbar
 \underbrace
 \underbracket
+\undergroup
 \underleftarrow
 \underleftrightarrow
 \underline
@@ -939,6 +955,7 @@
 \vee
 \veebar
 \verb
+\vert
 \vphantom
 \wedge
 \weierp
