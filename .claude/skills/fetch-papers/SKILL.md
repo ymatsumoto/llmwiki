@@ -80,7 +80,14 @@ description: 参考文献リスト（DOI/URL を含むテキスト/markdown）�
 
 ### 3.1 補足ファイル（supplementary）を取る
 
-対になる実測データは本文 PDF ではなく補足に入っていることが多いので、PDF と**同時に**取りに行く。Europe PMC の REST（`www.ebi.ac.uk` ホスト）はここでも正常に動く。
+対になる実測データは本文 PDF ではなく補足に入っていることが多いので、PDF と**同時に**取りに行く。Europe PMC の REST（`www.ebi.ac.uk` ホスト）を使う。
+
+> **警告: `supplementaryFiles` は当てにならない（2026-12-25 に 4 件で確認）。** Themisto（PMC10311346）・Cliffy（PMC12667392）・counting de Bruijn graphs（PMC9528980）・PanTax（PMC12863173）で試し、**1 件も目的の補足資料を取れなかった**。症状は 3 通り:
+> - **本文の図表の画像しか入っていない。** 返る zip の中身が `btad233f3.gif`・`1754tb01.gif` のような figure/table の画像で、`*_Supplementary_Data` は含まれない
+> - **中央ディレクトリを欠いた壊れた zip。** 先頭は `PK\x03\x04` だが末尾の `PK\x05\x06` が無く、`zipfile` が `BadZipFile` を出す。**取得のたびにサイズが変わる**（130,555 B → 106,003 B）ので、途中で切れていると分かる
+> - **HTTP 500**（Cliffy・PanTax）。また連続して叩くと **429** が返る
+>
+> **したがって、補足資料は出版社の記事ページから人手で入手する前提で計画する。** 自動で取れたら儲けもの、くらいに扱う。**本文は `fullTextXML` で取れる**ので、そちらとは成否を分けて考える（OA なら出版社が bot を弾いても通る。OUP・CSHL で実績あり）。
 
 ```bash
 D=<空の新規ディレクトリ>                     # ダウンロード物は untrusted（環境規約）
